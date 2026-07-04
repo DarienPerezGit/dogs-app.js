@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App de Animales 🐾</title>
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>App de Animales</h1>
+    <p class="subtitle">Buscá fotos por especie y raza</p>
+  </header>
+
+  <main class="app-main">
+    <form id="form-busqueda" class="buscador" autocomplete="off">
+      <!-- Consigna 2: input para la raza -->
+      <input
+        type="text"
+        id="input-raza"
+        name="raza"
+        placeholder="Ingrese raza (ej: hound, husky)"
+        aria-label="Raza del animal"
+      />
+      <!-- Consigna 2: button para buscar -->
+      <button type="submit" id="btn-buscar">Buscar</button>
+    </form>
+
+    <p id="mensaje-estado" class="mensaje-estado" role="status"></p>
+
+    <!-- Consigna 2: div vacío con id contenedor-resultados -->
+    <div id="contenedor-resultados" class="contenedor-resultados"></div>
+  </main>
+
+  <footer class="app-footer">
+    <small>Programación III · UTN-INSPT · Desafío #1</small>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
