@@ -41,29 +41,39 @@ function crearElementoImagen(url) {
   return img;
 }
 
-/**
- * Consigna 6C: por ahora, un array harcodeado de 3 URLs para
- * probar que el renderizado funciona. Más adelante esto se
- * reemplaza por una llamada real a una API.
- */
-function obtenerFotosHardcodeadas() {
-  return [
-    "https://images.dog.ceo/breeds/hound-afghan/n02088094_1003.jpg",
-    "https://images.dog.ceo/breeds/husky/n02110185_10047.jpg",
-    "https://images.dog.ceo/breeds/labrador/n02099712_1076.jpg",
-  ];
-}
+/* 2. Implementar la función buscarPerros() que utilice el método fetch() para realizar una 
+petición a la Dog API que permita obtener una lista de fotos de perros según una raza. */
 
+function buscarPerros(raza) {
+  const url = `https://dog.ceo/api/breed/${raza}/images`;
+  return fetch(url)
+  .then(response => response.json)
+  .then(datos => {
+    if (datos.status === "success") {
+      return datos.message; // Retorna el array de URLs de fotos
+    } else {
+      throw new Error("No se encontraron fotos para la raza especificada.");
+      estado.fotos = [];
+      render();
+    } 
+  })
+
+  // 3 Usamos .catch() para manejar errores de la petición y mostrar un mensaje de error en el DOM.
+  .catch(error => {
+    console.error("Error al buscar fotos de perros:", error);
+    mensajeEstado.textContent = "Ocurrió un error al buscar fotos de perros. Por favor, inténtalo nuevamente.";
+  })
+}
 /**
  * Consigna 6: handler del submit del formulario (equivalente a
  * "click en el botón de búsqueda", usando submit para poder
  * disparar también con Enter).
  */
 function manejarBusqueda(evento) {
-  evento.preventDefault();
+  evento.preventDefault(); //
 
   // Consigna 6A: capturar el valor del input y actualizarlo en estado.raza
-  estado.raza = inputRaza.value.trim();
+  estado.raza = inputRaza.value.trim(); // trim() para quitar espacios al inicio y final
   mensajeEstado.textContent = "";
 
   // Consigna 6C: usar el array hardcodeado para probar el renderizado

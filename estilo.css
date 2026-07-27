@@ -56,7 +56,22 @@ body {
   display: flex;
   gap: 0.5rem;
   width: 100%;
-  max-width: 480px;
+  max-width: 560px;
+  flex-wrap: wrap;
+}
+
+#select-especie {
+  padding: 0.75rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+#btn-buscar:disabled {
+  background: #b3a3e3;
+  cursor: wait;
 }
 
 #input-raza {

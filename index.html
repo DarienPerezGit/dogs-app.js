@@ -14,12 +14,16 @@
 
   <main class="app-main">
     <form id="form-busqueda" class="buscador" autocomplete="off">
+      <select id="select-especie" aria-label="Especie">
+        <option value="perro">🐶 Perro</option>
+        <option value="gato">🐱 Gato</option>
+      </select>
       <!-- Consigna 2: input para la raza -->
       <input
         type="text"
         id="input-raza"
         name="raza"
-        placeholder="Ingrese raza (ej: hound, husky)"
+        placeholder="Ingrese raza (ej: husky, siamese)"
         aria-label="Raza del animal"
       />
       <!-- Consigna 2: button para buscar -->
