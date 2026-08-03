@@ -45,41 +45,55 @@ function crearElementoImagen(url) {
 petición a la Dog API que permita obtener una lista de fotos de perros según una raza. */
 
 function buscarPerros(raza) {
-  const url = `https://dog.ceo/api/breed/${raza}/images`;
+  const url = `https://dog.ceo/api/breed/${raza.toLowerCase()}/images`;
+  
   return fetch(url)
-  .then(response => response.json)
-  .then(datos => {
-    if (datos.status === "success") {
-      return datos.message; // Retorna el array de URLs de fotos
-    } else {
-      throw new Error("No se encontraron fotos para la raza especificada.");
+    .then((response) => response.json())
+    .then((datos) => {
+      if (datos.status === "success") {
+        return datos.message; // Retorna el array de URLs de fotos
+      } else {
+        // Lanzamos un error explícito si la raza no existe en la API
+        throw new Error(`No se encontraron fotos para la raza "${raza}".`);
+      }
+    })
+    .catch((error) => {
+      console.error("Error al buscar fotos de perros:", error);
+      
+      // Limpiamos el estado y la pantalla de búsquedas anteriores
       estado.fotos = [];
       render();
-    } 
-  })
-
-  // 3 Usamos .catch() para manejar errores de la petición y mostrar un mensaje de error en el DOM.
-  .catch(error => {
-    console.error("Error al buscar fotos de perros:", error);
-    mensajeEstado.textContent = "Ocurrió un error al buscar fotos de perros. Por favor, inténtalo nuevamente.";
-  })
+      
+      // Mostramos el mensaje de error directamente en el DOM
+      mensajeEstado.textContent = error.message || "Ocurrió un error al buscar fotos. Inténtalo nuevamente.";
+      
+      return []; // Devolvemos un arreglo vacío para mantener la consistencia
+    });
 }
+
 /**
- * Consigna 6: handler del submit del formulario (equivalente a
- * "click en el botón de búsqueda", usando submit para poder
- * disparar también con Enter).
+ * Consigna 6: handler del submit del formulario
  */
 function manejarBusqueda(evento) {
-  evento.preventDefault(); //
+  evento.preventDefault();
 
-  // Consigna 6A: capturar el valor del input y actualizarlo en estado.raza
-  estado.raza = inputRaza.value.trim(); // trim() para quitar espacios al inicio y final
+  // Capturar el valor del input y actualizarlo en estado.raza
+  estado.raza = inputRaza.value.trim();
   mensajeEstado.textContent = "";
 
-  // Consigna 6C: usar el array hardcodeado para probar el renderizado
-  estado.fotos = obtenerFotosHardcodeadas();
+  // Validación: Si el input está vacío, informamos en el DOM sin romper nada
+  if (!estado.raza) {
+    mensajeEstado.textContent = "Por favor, ingresa una raza para buscar.";
+    estado.fotos = [];
+    render();
+    return;
+  }
 
-  render();
+  // Llamar a la API real a través de buscarPerros()
+  buscarPerros(estado.raza).then((fotos) => {
+    estado.fotos = fotos;
+    render();
+  });
 }
 
 form.addEventListener("submit", manejarBusqueda);
