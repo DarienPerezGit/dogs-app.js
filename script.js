@@ -14,6 +14,7 @@ const form = document.getElementById("form-busqueda");
 const inputRaza = document.getElementById("input-raza");
 const contenedorResultados = document.getElementById("contenedor-resultados");
 const mensajeEstado = document.getElementById("mensaje-estado");
+const indicadorCarga = document.getElementById("indicador-carga");
 
 /**
  * Consigna 5: recorre estado.fotos y crea un <img> por cada URL
@@ -33,6 +34,14 @@ function render() {
  * Crea un elemento <img> a partir de una URL.
  * Separado de render() para mantener funciones chicas y reutilizables.
  */
+function mostrarCarga() {
+  indicadorCarga.classList.remove("oculto");
+}
+
+function ocultarCarga() {
+  indicadorCarga.classList.add("oculto");
+}
+
 function crearElementoImagen(url) {
   const img = document.createElement("img");
   img.src = url;
@@ -44,31 +53,40 @@ function crearElementoImagen(url) {
 /* 2. Implementar la función buscarPerros() que utilice el método fetch() para realizar una 
 petición a la Dog API que permita obtener una lista de fotos de perros según una raza. */
 
-function buscarPerros(raza) {
+async function buscarPerros(raza) {
   const url = `https://dog.ceo/api/breed/${raza.toLowerCase()}/images`;
-  
-  return fetch(url)
-    .then((response) => response.json())
-    .then((datos) => {
-      if (datos.status === "success") {
-        return datos.message; // Retorna el array de URLs de fotos
-      } else {
-        // Lanzamos un error explícito si la raza no existe en la API
-        throw new Error(`No se encontraron fotos para la raza "${raza}".`);
-      }
-    })
-    .catch((error) => {
-      console.error("Error al buscar fotos de perros:", error);
-      
-      // Limpiamos el estado y la pantalla de búsquedas anteriores
-      estado.fotos = [];
-      render();
-      
-      // Mostramos el mensaje de error directamente en el DOM
-      mensajeEstado.textContent = error.message || "Ocurrió un error al buscar fotos. Inténtalo nuevamente.";
-      
-      return []; // Devolvemos un arreglo vacío para mantener la consistencia
-    });
+
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`La API respondió con estado ${response.status}.`);
+    }
+    const datos = await response.json();
+
+    if (datos.status !== "success") {
+      // Lanzamos un error explícito si la raza no existe en la API
+      throw new Error(`No se encontraron fotos para la raza "${raza}".`);
+    }
+
+    return datos.message; // Retorna el array de URLs de fotos
+  } catch (error) {
+    // Consigna 3E: notificar el error al usuario en la interfaz
+    console.error("Error al buscar fotos de perros:", error);
+
+    // Limpiamos el estado y la pantalla de búsquedas anteriores
+    estado.fotos = [];
+    render();
+
+    mensajeEstado.textContent =
+      error.message || "Ocurrió un error al buscar fotos. Inténtalo nuevamente.";
+
+    return []; // Devolvemos un arreglo vacío para mantener la consistencia
+  } finally {
+    // Consigna 3: ocultar el indicador de carga al finalizar, haya éxito o error
+    ocultarCarga();
+  }
 }
 
 /**
@@ -89,7 +107,11 @@ function manejarBusqueda(evento) {
     return;
   }
 
+  // Consigna 3: mostrar el estado de carga durante la petición
+  mostrarCarga();
+
   // Llamar a la API real a través de buscarPerros()
+  // El ocultado del indicador de carga lo garantiza el "finally" de buscarPerros()
   buscarPerros(estado.raza).then((fotos) => {
     estado.fotos = fotos;
     render();
